@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "calls": 1,
+    "denied": 0,
+    "unused_grants": 0
+  },
+  "details": {
+    "calls": [
+      {
+        "id": "c1",
+        "actor": "reader",
+        "tool": "files",
+        "resource": "project",
+        "operation": "read",
+        "allowed": true
+      }
+    ],
+    "unused": []
+  }
+}

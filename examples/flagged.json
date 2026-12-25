@@ -1,0 +1,19 @@
+{
+  "grants": [
+    {
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "read"
+    }
+  ],
+  "calls": [
+    {
+      "id": "c1",
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "write"
+    }
+  ]
+}
