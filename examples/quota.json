@@ -1,0 +1,34 @@
+{
+  "grants": [
+    {
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "read",
+      "max_calls": 1
+    }
+  ],
+  "calls": [
+    {
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "read",
+      "id": "read"
+    },
+    {
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "read",
+      "id": "retry"
+    },
+    {
+      "actor": "reader",
+      "tool": "files",
+      "resource": "project",
+      "operation": "write",
+      "id": "write"
+    }
+  ]
+}

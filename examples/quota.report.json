@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "calls": 3,
+    "denied": 2,
+    "unused_grants": 0,
+    "quota_denials": 1
+  },
+  "details": {
+    "calls": [
+      {
+        "id": "read",
+        "actor": "reader",
+        "tool": "files",
+        "resource": "project",
+        "operation": "read",
+        "allowed": true,
+        "reason": null,
+        "remaining": 0
+      },
+      {
+        "id": "retry",
+        "actor": "reader",
+        "tool": "files",
+        "resource": "project",
+        "operation": "read",
+        "allowed": false,
+        "reason": "quota_exhausted",
+        "remaining": 0
+      },
+      {
+        "id": "write",
+        "actor": "reader",
+        "tool": "files",
+        "resource": "project",
+        "operation": "write",
+        "allowed": false,
+        "reason": "no_grant",
+        "remaining": null
+      }
+    ],
+    "unused": []
+  }
+}

@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="PermitGridForge · Check a proposed tool plan against exact declared capability grants." width="100%">
 
-**Check a proposed tool plan against exact declared capability grants.**
+**Check whether a proposed tool plan fits each grant, including retries.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,28 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+A reader can fetch a project once. The retry consumes no further quota because that grant is already exhausted. A later write has no matching grant at all.
+
+```bash
+python permitgridforge.py examples/quota.json --json
+```
+
+[Input](examples/quota.json) → [Full report](examples/quota.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{"calls":3,"denied":2,"unused_grants":0,"quota_denials":1}
+```
+
+## Replaying a limited grant
+
+Add integer `max_calls` (0 to 10⁹) to any grant. Omission allows unlimited use of that exact actor, tool, resource and operation. Calls are evaluated in input order, and only an allowed call consumes a unit. A limit of zero disables that grant.
+
+When any limit is present, inspect `details.calls`. The retry has `reason: "quota_exhausted"` and `remaining: 0`. The write has `reason: "no_grant"` and a null balance. An allowed call has a null reason. Counts reset for each plan. This offline simulation neither invokes tools nor enforces authorization at runtime.
 
 ## Why PermitGridForge?
 

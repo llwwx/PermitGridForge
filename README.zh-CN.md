@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="PermitGridForge · 精确工具、操作、资源与调用者能力清单预检（不代替运行时授权）" width="100%">
 
-**精确工具、操作、资源与调用者能力清单预检（不代替运行时授权）**
+**在执行前核对工具调用计划，检查重试是否超出授权次数。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,28 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+读取项目只获准一次。重试时额度已耗尽，这次拒绝不再扣减额度。随后提出的写入请求则缺少对应授权。
+
+```bash
+python permitgridforge.py examples/quota.json --json
+```
+
+[输入](examples/quota.json) → [完整报告](examples/quota.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{"calls":3,"denied":2,"unused_grants":0,"quota_denials":1}
+```
+
+## 如何回放有限次授权
+
+给授权项增加整数 `max_calls`（0 到 10⁹）。省略时，该参与者、工具、资源和操作的精确组合可不限次使用。调用按输入顺序检查，只有允许的调用消耗一次额度。设为 0 可停用该授权。
+
+只要有一项设了上限，`details.calls` 就会列出原因和余额。重试时 `reason` 为 `quota_exhausted`，`remaining` 为 0。写入时原因为 `no_grant`，余额为 `null`。通过的请求原因为 `null`。每份计划独立计数，离线检查不触发调用，也不负责运行时鉴权。
 
 ## 为什么用 PermitGridForge
 

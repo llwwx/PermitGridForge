@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Check a proposed tool plan against exact declared capability grants."""
 
 from __future__ import annotations
 
@@ -43,6 +43,13 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
@@ -59,11 +66,17 @@ def analyze(data, base_dir):
         return k
 
     grants = set()
+    limits = {}
+    consumed = {}
     for r in rows(data, "grants"):
         k = key(r)
         if k in grants:
             raise ValueError("duplicate grant")
         grants.add(k)
+        if "max_calls" in r:
+            limits[k] = integer(r["max_calls"], 0, 10**9)
+            consumed[k] = 0
+    exhausted = 0
     seen = set()
     used = set()
     out = []
@@ -74,9 +87,17 @@ def analyze(data, base_dir):
         if not isinstance(i, str) or not i or i in seen:
             raise ValueError("invalid call ID")
         seen.add(i)
-        allowed = k in grants
+        reason = None
+        if k not in grants:
+            reason = "no_grant"
+        elif k in limits and consumed[k] >= limits[k]:
+            reason = "quota_exhausted"
+            exhausted += 1
+        allowed = reason is None
         if allowed:
             used.add(k)
+            if k in limits:
+                consumed[k] += 1
         else:
             bad += 1
         out.append(
@@ -89,12 +110,16 @@ def analyze(data, base_dir):
                 "allowed": allowed,
             }
         )
+        if limits:
+            remaining = limits[k] - consumed[k] if k in limits else None
+            out[-1].update(reason=reason, remaining=remaining)
     if not out:
         raise ValueError("need proposed calls")
+    summary = {"calls": len(out), "denied": bad, "unused_grants": len(grants - used)}
+    if limits:
+        summary["quota_denials"] = exhausted
     return report(
-        not bad,
-        {"calls": len(out), "denied": bad, "unused_grants": len(grants - used)},
-        {"calls": out, "unused": [list(k) for k in sorted(grants - used)]},
+        not bad, summary, {"calls": out, "unused": [list(k) for k in sorted(grants - used)]}
     )
 
 
@@ -109,12 +134,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:
