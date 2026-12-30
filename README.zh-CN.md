@@ -62,7 +62,7 @@ permitgridforge examples/flagged.json
 
 ## 工作原理
 
-grants 与 calls 按 actor、tool、resource 和 operation 精确匹配，调用另需唯一 id。资源标识需先由调用方规范化。
+把授权按参与者、工具、资源和操作建立索引。逐项核对计划中的调用，分别列出缺少的精确权限和未使用的授权。空授权列表会拒绝全部调用，标识中的通配符不会展开。
 
 ## 集成示例
 
@@ -104,7 +104,7 @@ permitgridforge examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`grants` 和 `calls` 的每项都需要四个非空字符串 `actor`、`tool`、`resource`、`operation`。调用另需唯一的非空 `id`。资源标识按原值比较，路径和别名须由调用方先行规范化。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -139,7 +139,7 @@ permitgridforge [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-这里只做离线预检，运行时仍需独立执行授权。
+这项离线预检不会调用工具。执行时仍需根据实际资源独立校验权限。
 
 ## 开发验证
 
