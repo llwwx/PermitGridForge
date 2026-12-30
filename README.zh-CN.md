@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="PermitGridForge · 精确工具、操作、资源与调用者能力清单预检（不代替运行时授权）" width="100%">
-
-**在执行前核对工具调用计划，检查重试是否超出授权次数。**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+<img src="assets/banner.zh-CN.svg" alt="PermitGridForge · 读取一次，重试配额归零" width="100%">
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/PermitGridForge/actions/workflows/ci.yml)
 
-[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
-
 </div>
 
-**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+**按调用者的授权逐次复盘工具调用，区分已耗尽的配额和从未授予的权限。**
+
+[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
+
+## 一分钟试跑
 
 读取项目只获准一次。重试时额度已耗尽，这次拒绝不再扣减额度。随后提出的写入请求则缺少对应授权。
+
+在仓库根目录用 Python 3.11 或更高版本运行
 
 ```bash
 python permitgridforge.py examples/quota.json --json
@@ -22,11 +22,20 @@ python permitgridforge.py examples/quota.json --json
 
 [输入](examples/quota.json) → [完整报告](examples/quota.report.json)，`REVIEW`，退出码 `1`。
 
+<details>
+<summary>查看 JSON 示例</summary>
+
 报告中的 `summary`
 
 ```json
 {"calls":3,"denied":2,"unused_grants":0,"quota_denials":1}
 ```
+
+</details>
+
+<img src="assets/concept.zh-CN.svg" alt="首次读取用掉唯一的调用额度，重试时额度为零，写入则从未获得授权。" width="100%">
+
+> 分开核对重试策略与写入请求。增加读取额度无法授予写入权限。
 
 ## 如何回放有限次授权
 
@@ -40,7 +49,9 @@ python permitgridforge.py examples/quota.json --json
 - 授权对象与实际资源不同。
 - 清单保留了未使用的能力。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · denied" width="100%">
+## 工作原理
+
+把授权按参与者、工具、资源和操作建立索引。逐项核对计划中的调用，分别列出缺少的精确权限和未使用的授权。空授权列表会拒绝全部调用，标识中的通配符不会展开。
 
 ## 快速开始
 
@@ -58,11 +69,7 @@ permitgridforge examples/clean.json --json
 permitgridforge examples/flagged.json
 ```
 
-<img src="assets/demo.zh-CN.svg" alt="PermitGridForge 两组示例的终端输出及退出码 0 和 1" width="100%">
-
-## 工作原理
-
-把授权按参与者、工具、资源和操作建立索引。逐项核对计划中的调用，分别列出缺少的精确权限和未使用的授权。空授权列表会拒绝全部调用，标识中的通配符不会展开。
+<img src="assets/demo.zh-CN.svg" alt="PermitGridForge 终端实录，clean.json 退出码 0，flagged.json 退出码 1" width="100%">
 
 ## 集成示例
 
@@ -142,6 +149,8 @@ permitgridforge [-h] [--version] [--json] input
 这项离线预检不会调用工具。执行时仍需根据实际资源独立校验权限。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，仅用标准库，版本 0.1.0，0BSD" width="490">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
